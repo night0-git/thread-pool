@@ -1,9 +1,12 @@
 #pragma once
 
-#include "deque/ring_buffer.h"
 #include <atomic>
+#include <memory>
 
 namespace tp::detail {
+
+class TaskRing;
+struct Task;
 
 class TaskDeque {
 private:
@@ -31,8 +34,8 @@ private:
     std::atomic<TaskRing*> buf_ref { latest_buf.get() };
 
 public:
-    explicit TaskDeque(ptrdiff_t capacity)
-    : latest_buf(std::make_unique<TaskRing>(capacity)) {}
+    explicit TaskDeque(ptrdiff_t capacity);
+    ~TaskDeque();
 
     // Owner only: push to bottom.
     void push(std::unique_ptr<Task> task);
@@ -41,7 +44,7 @@ public:
     // Thieves only: pop from top.
     [[nodiscard]] std::unique_ptr<Task> steal();
 
-    size_t capacity() const { return latest_buf->capacity(); }
+    size_t capacity() const;
 };
 
 }
