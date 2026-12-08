@@ -54,6 +54,7 @@ include(FetchContent)
 FetchContent_Declare(
     thread_pool
     GIT_REPOSITORY https://github.com/night0-git/thread-pool.git
+    GIT_TAG main
 )
 FetchContent_MakeAvailable(thread_pool)
 
