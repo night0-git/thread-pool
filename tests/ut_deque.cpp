@@ -1,14 +1,14 @@
+#include "deque/ring_buffer.h"
 #include "utils.h"
+#include <latch>
+#include <mutex>
+#include <thread>
 #include <thread_pool/detail/deque.h>
 #include <thread_pool/detail/task.h>
-#include "deque/ring_buffer.h"
-#include <thread>
-#include <mutex>
 #include <vector>
-#include <latch>
 
-using tp::detail::TaskDeque;
 using tp::detail::TaskAction, tp::detail::Task;
+using tp::detail::TaskDeque;
 
 TEST_CASE("Deque operations and resize", "[deque]") {
     for (int i = 0; i < 100; i++) {
@@ -16,9 +16,7 @@ TEST_CASE("Deque operations and resize", "[deque]") {
         constexpr size_t num_tasks = capacity + 1;
         TaskDeque deque(capacity);
 
-        TaskAction foo_action = [] {
-            int a = 5;
-        };
+        TaskAction foo_action = [] { int a = 5; };
 
         for (int i = 0; i < num_tasks; i++) {
             deque.push(std::make_unique<Task>(foo_action));
@@ -63,9 +61,7 @@ TEST_CASE("Deque old buffers are reclaimed", "[deque]") {
         TaskDeque deque(capacity);
         REQUIRE(tp::detail::num_instances == 1);
 
-        TaskAction foo_action = [] {
-            int a = 5;
-        };
+        TaskAction foo_action = [] { int a = 5; };
 
         for (int i = 0; i < num_tasks; i++) {
             deque.push(std::make_unique<Task>(foo_action));

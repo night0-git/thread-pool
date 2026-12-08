@@ -1,9 +1,9 @@
 #pragma once
 
-#include <optional>
+#include <condition_variable>
 #include <memory>
 #include <mutex>
-#include <condition_variable>
+#include <optional>
 
 namespace tp {
 
@@ -13,53 +13,45 @@ enum class Status {
     Consumed,
 };
 
-template<class T>
-struct State {
-    Status status { Status::Pending };
-    std::optional<T> value { std::nullopt };
+template <class T> struct State {
+    Status status{Status::Pending};
+    std::optional<T> value{std::nullopt};
     std::mutex mtx;
     std::condition_variable cv;
 };
 
-template<>
-struct State<void> {
-    Status status { Status::Pending };
+template <> struct State<void> {
+    Status status{Status::Pending};
     std::mutex mtx;
     std::condition_variable cv;
 };
 
-template<class T>
-class Future {
-private:
+template <class T> class Future {
+  private:
     std::shared_ptr<State<T>> state;
 
-public:
+  public:
     Future() = delete;
-    explicit Future(std::shared_ptr<State<T>> state)
-    : state(std::move(state)) {}
+    explicit Future(std::shared_ptr<State<T>> state) : state(std::move(state)) {}
 
     Status get_status() const;
     T get();
     std::optional<T> try_get();
 };
 
-template<class T>
-inline Status Future<T>::get_status() const {
+template <class T> inline Status Future<T>::get_status() const {
     std::lock_guard lock(state->mtx);
     return state->status;
 }
 
-template<class T>
-inline T Future<T>::get() {
+template <class T> inline T Future<T>::get() {
     std::unique_lock lock(state->mtx);
     if (state->status == Status::Consumed) {
         throw std::runtime_error("Future already consumed");
     }
 
-    state->cv.wait(lock, [this] {
-        return state->status == Status::Ready &&
-               state->value.has_value();
-    });
+    state->cv.wait(lock,
+                   [this] { return state->status == Status::Ready && state->value.has_value(); });
 
     auto val = std::move(state->value);
     state->value = std::nullopt;
@@ -67,8 +59,7 @@ inline T Future<T>::get() {
     return val.value();
 }
 
-template<class T>
-inline std::optional<T> Future<T>::try_get() {
+template <class T> inline std::optional<T> Future<T>::try_get() {
     std::lock_guard lock(state->mtx);
     if (state->status == Status::Ready) {
         state->status = Status::Consumed;
@@ -79,15 +70,13 @@ inline std::optional<T> Future<T>::try_get() {
     return std::nullopt;
 }
 
-template<>
-class Future<void> {
-private:
+template <> class Future<void> {
+  private:
     std::shared_ptr<State<void>> state;
 
-public:
+  public:
     Future() = delete;
-    explicit Future(std::shared_ptr<State<void>> state)
-    : state(std::move(state)) {}
+    explicit Future(std::shared_ptr<State<void>> state) : state(std::move(state)) {}
 
     Status get_status() const;
     void get();
@@ -105,9 +94,7 @@ inline void Future<void>::get() {
         throw std::runtime_error("Future already consumed");
     }
 
-    state->cv.wait(lock, [this] {
-        return state->status == Status::Ready;
-    });
+    state->cv.wait(lock, [this] { return state->status == Status::Ready; });
     state->status = Status::Consumed;
 }
 
@@ -120,21 +107,18 @@ inline bool Future<void>::try_get() {
     return false;
 }
 
-template<class T>
-class Promise {
-private:
+template <class T> class Promise {
+  private:
     std::shared_ptr<State<T>> state;
 
-public:
+  public:
     Promise() = delete;
-    explicit Promise(std::shared_ptr<State<T>> state)
-    : state(std::move(state)) {}
+    explicit Promise(std::shared_ptr<State<T>> state) : state(std::move(state)) {}
 
     bool complete(T value);
 };
 
-template<class T>
-inline bool Promise<T>::complete(T value) {
+template <class T> inline bool Promise<T>::complete(T value) {
     std::lock_guard lk(state->mtx);
     if (state->status == Status::Pending) {
         state->status = Status::Ready;
@@ -145,15 +129,13 @@ inline bool Promise<T>::complete(T value) {
     return false;
 }
 
-template<>
-class Promise<void> {
-private:
+template <> class Promise<void> {
+  private:
     std::shared_ptr<State<void>> state;
 
-public:
+  public:
     Promise() = delete;
-    explicit Promise(std::shared_ptr<State<void>> state)
-    : state(std::move(state)) {}
+    explicit Promise(std::shared_ptr<State<void>> state) : state(std::move(state)) {}
 
     bool complete();
 };
@@ -168,4 +150,4 @@ inline bool Promise<void>::complete() {
     return false;
 }
 
-}
+} // namespace tp

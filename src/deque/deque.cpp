@@ -52,11 +52,7 @@ std::unique_ptr<Task> TaskDeque::pop() {
         return nullptr;
     } else if (t == b - 1) {
         // Race againsts thieves for the final item.
-        if (!top.compare_exchange_strong(
-            t, t + 1,
-            utils::SEQ_CST,
-            utils::RELAXED
-        )) {
+        if (!top.compare_exchange_strong(t, t + 1, utils::SEQ_CST, utils::RELAXED)) {
             // A thieve wins
             bottom.store(b, utils::RELAXED);
             return nullptr;
@@ -84,11 +80,7 @@ std::unique_ptr<Task> TaskDeque::steal() {
     Task* stolen = buf->get(t);
 
     // Race againsts other thieves and the owner (a pop).
-    if (!top.compare_exchange_strong(
-        t, t + 1,
-        utils::SEQ_CST,
-        utils::RELAXED
-    )) {
+    if (!top.compare_exchange_strong(t, t + 1, utils::SEQ_CST, utils::RELAXED)) {
         // This thief loses.
         return nullptr;
     }
@@ -98,4 +90,4 @@ std::unique_ptr<Task> TaskDeque::steal() {
 
 size_t TaskDeque::capacity() const { return latest_buf->capacity(); }
 
-}
+} // namespace tp::detail

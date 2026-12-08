@@ -14,7 +14,7 @@ enum class Priority {
 
 struct Task {
     TaskAction execute;
-    Priority prio { Priority::Medium };
+    Priority prio{Priority::Medium};
 };
 
-}
+} // namespace tp::detail

@@ -9,17 +9,17 @@ class TaskRing;
 struct Task;
 
 class TaskDeque {
-private:
+  private:
     // Cache line padding to avoid false sharing, because
     // top and bottom are accessed frequently by different
     // threads.
     static constexpr size_t CACHE_LINE = 64;
 
     // Modified by the owner on push/pop.
-    alignas(CACHE_LINE) std::atomic<size_t> bottom { 0 };
+    alignas(CACHE_LINE) std::atomic<size_t> bottom{0};
     // Modified by thieves on steal primarily. The owner also
     // participates in updating top on the final item race.
-    alignas(CACHE_LINE) std::atomic<size_t> top { 0 };
+    alignas(CACHE_LINE) std::atomic<size_t> top{0};
 
     // The newest buffer.
     // Used to manage buffer lifetime, once this deque is
@@ -31,9 +31,9 @@ private:
     // The atomically published buffer. Because the owner can
     // replace the buffer during resizing this may not point
     // to the latest buffer (latest_buf).
-    std::atomic<TaskRing*> buf_ref { latest_buf.get() };
+    std::atomic<TaskRing*> buf_ref{latest_buf.get()};
 
-public:
+  public:
     explicit TaskDeque(ptrdiff_t capacity);
     ~TaskDeque();
 
@@ -47,4 +47,4 @@ public:
     size_t capacity() const;
 };
 
-}
+} // namespace tp::detail

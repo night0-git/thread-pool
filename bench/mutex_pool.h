@@ -1,17 +1,17 @@
 #pragma once
 
-#include <vector>
+#include <condition_variable>
+#include <functional>
+#include <future>
+#include <mutex>
 #include <queue>
 #include <thread>
-#include <mutex>
-#include <condition_variable>
-#include <future>
-#include <functional>
 #include <type_traits>
 #include <utility>
+#include <vector>
 
 class MutexThreadPool {
-public:
+  public:
     explicit MutexThreadPool(size_t threads) : stop(false) {
         workers.reserve(threads);
         for (size_t i = 0; i < threads; ++i) {
@@ -20,9 +20,7 @@ public:
                     std::function<void()> task;
                     {
                         std::unique_lock<std::mutex> lock(this->queue_mutex);
-                        this->cv.wait(lock, [this] {
-                            return this->stop || !this->tasks.empty();
-                        });
+                        this->cv.wait(lock, [this] { return this->stop || !this->tasks.empty(); });
                         if (this->stop && this->tasks.empty()) {
                             return;
                         }
@@ -35,14 +33,12 @@ public:
         }
     }
 
-    template<class F, class... Args>
-    auto submit(F&& f, Args&&... args)
-        -> std::future<std::invoke_result_t<F, Args...>> {
+    template <class F, class... Args>
+    auto submit(F&& f, Args&&... args) -> std::future<std::invoke_result_t<F, Args...>> {
         using return_type = std::invoke_result_t<F, Args...>;
 
         auto task = std::make_shared<std::packaged_task<return_type()>>(
-            std::bind(std::forward<F>(f), std::forward<Args>(args)...)
-        );
+            std::bind(std::forward<F>(f), std::forward<Args>(args)...));
         std::future<return_type> res = task->get_future();
         {
             std::unique_lock<std::mutex> lock(queue_mutex);
@@ -58,14 +54,14 @@ public:
             stop = true;
         }
         cv.notify_all();
-        for (std::thread &worker : workers) {
+        for (std::thread& worker : workers) {
             if (worker.joinable()) {
                 worker.join();
             }
         }
     }
 
-private:
+  private:
     std::vector<std::thread> workers;
     std::queue<std::function<void()>> tasks;
     std::mutex queue_mutex;

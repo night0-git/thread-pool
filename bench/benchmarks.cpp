@@ -1,15 +1,15 @@
-#include <catch2/catch_test_macros.hpp>
 #include <catch2/benchmark/catch_benchmark.hpp>
+#include <catch2/catch_test_macros.hpp>
 
-#include <thread_pool/thread_pool.h>
 #include "mutex_pool.h"
+#include <thread_pool/thread_pool.h>
 
-#include <vector>
+#include <algorithm>
+#include <cstdint>
 #include <future>
 #include <latch>
-#include <cstdint>
 #include <random>
-#include <algorithm>
+#include <vector>
 
 namespace {
 
@@ -38,7 +38,7 @@ std::vector<std::uint64_t> generate_non_uniform_workload(size_t num_tasks) {
     return workload;
 }
 
-}
+} // namespace
 
 TEST_CASE("Benchmark: High-throughput independent tasks", "[benchmark][throughput]") {
     constexpr int num_tasks = 20'000;
@@ -46,12 +46,10 @@ TEST_CASE("Benchmark: High-throughput independent tasks", "[benchmark][throughpu
 
     BENCHMARK("Work-Stealing Pool (" + std::to_string(hw_threads) + " workers)") {
         tp::ThreadPool pool(hw_threads);
-        std::latch finished { num_tasks };
+        std::latch finished{num_tasks};
 
         for (int i = 0; i < num_tasks; i++) {
-            pool.submit([&finished] {
-                finished.count_down();
-            });
+            pool.submit([&finished] { finished.count_down(); });
         }
         finished.wait();
     };
@@ -61,9 +59,7 @@ TEST_CASE("Benchmark: High-throughput independent tasks", "[benchmark][throughpu
         std::latch finished{num_tasks};
 
         for (int i = 0; i < num_tasks; i++) {
-            pool.submit([&finished] {
-                finished.count_down();
-            });
+            pool.submit([&finished] { finished.count_down(); });
         }
         finished.wait();
     };
@@ -149,9 +145,7 @@ TEST_CASE("Benchmark: Comparison with std::async", "[benchmark][async]") {
         futures.reserve(num_tasks);
 
         for (int i = 0; i < num_tasks; i++) {
-            futures.push_back(pool.submit([] {
-                busy_work(work_iters);
-            }));
+            futures.push_back(pool.submit([] { busy_work(work_iters); }));
         }
         for (auto& f : futures) {
             f.get();
@@ -163,9 +157,7 @@ TEST_CASE("Benchmark: Comparison with std::async", "[benchmark][async]") {
         futures.reserve(num_tasks);
 
         for (int i = 0; i < num_tasks; i++) {
-            futures.push_back(std::async(std::launch::async, [] {
-                busy_work(work_iters);
-            }));
+            futures.push_back(std::async(std::launch::async, [] { busy_work(work_iters); }));
         }
         for (auto& f : futures) {
             f.get();
