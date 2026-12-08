@@ -1,5 +1,5 @@
-BIN_DIR_RL = bin/release
-BIN_DIR_DB = bin/debug
+BIN_DIR_RL = build/release/bin
+BIN_DIR_DB = build/debug/bin
 
 TEST_RL = $(BIN_DIR_RL)/tests
 TEST_DB = $(BIN_DIR_DB)/tests
@@ -27,4 +27,4 @@ stress: debug
 	TSAN_OPTIONS="verbosity=1" $(TEST_DB) "[stress]"
 
 clean:
-	rm -rf bin build
+	rm -rf build
