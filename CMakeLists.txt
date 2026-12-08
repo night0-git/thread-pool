@@ -7,13 +7,15 @@ project(thread-pool
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE
-  ${CMAKE_SOURCE_DIR}/bin/release
-)
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG
-  ${CMAKE_SOURCE_DIR}/bin/debug
-)
+if(PROJECT_IS_TOP_LEVEL)
+  set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+  set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE
+    ${PROJECT_SOURCE_DIR}/bin/release
+  )
+  set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG
+    ${PROJECT_SOURCE_DIR}/bin/debug
+  )
+endif()
 
 # Project-wide flags
 add_library(project_options INTERFACE)
@@ -94,6 +96,7 @@ install(
   DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/thread_pool
 )
 
-add_subdirectory(tests)
-add_subdirectory(bench)
-
+if(PROJECT_IS_TOP_LEVEL)
+  add_subdirectory(tests)
+  add_subdirectory(bench)
+endif()
