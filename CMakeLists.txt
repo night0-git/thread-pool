@@ -18,13 +18,19 @@ target_compile_options(
     -Wall
     -Wextra
     -Wpedantic
-    $<$<CONFIG:Debug>:-fsanitize=thread>
-    $<$<CONFIG:Debug>:-Wno-tsan>
 )
-target_link_options(
-  project_options
-  INTERFACE $<$<CONFIG:Debug>:-fsanitize=thread>
-)
+if(PROJECT_IS_TOP_LEVEL)
+  target_compile_options(
+    project_options
+    INTERFACE
+      $<$<CONFIG:Debug>:-fsanitize=thread>
+      $<$<CONFIG:Debug>:-Wno-tsan>
+  )
+  target_link_options(
+    project_options
+    INTERFACE $<$<CONFIG:Debug>:-fsanitize=thread>
+  )
+endif()
 
 # The core library
 add_library(
