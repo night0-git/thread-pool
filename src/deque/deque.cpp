@@ -1,9 +1,9 @@
 #include "deque/ring_buffer.h"
 #include "utils/mem_ord.h"
-#include <thread_pool/detail/deque.h>
-#include <thread_pool/detail/task.h>
+#include <threadning/detail/deque.h>
+#include <threadning/detail/task.h>
 
-namespace tp::detail {
+namespace threadning::detail {
 
 TaskDeque::TaskDeque(ptrdiff_t capacity) : latest_buf(std::make_unique<TaskRing>(capacity)) {}
 
@@ -90,4 +90,4 @@ std::unique_ptr<Task> TaskDeque::steal() {
 
 size_t TaskDeque::capacity() const { return latest_buf->capacity(); }
 
-} // namespace tp::detail
+} // namespace threadning::detail

@@ -5,7 +5,7 @@
 #include <mutex>
 #include <optional>
 
-namespace tp {
+namespace threadning {
 
 enum class Status {
     Pending,
@@ -150,4 +150,4 @@ inline bool Promise<void>::complete() {
     return false;
 }
 
-} // namespace tp
+} // namespace threadning

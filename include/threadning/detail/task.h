@@ -2,7 +2,7 @@
 
 #include <functional>
 
-namespace tp::detail {
+namespace threadning::detail {
 
 using TaskAction = std::function<void()>;
 
@@ -17,4 +17,4 @@ struct Task {
     Priority prio{Priority::Medium};
 };
 
-} // namespace tp::detail
+} // namespace threadning::detail

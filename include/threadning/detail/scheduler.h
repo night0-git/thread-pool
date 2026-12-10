@@ -1,11 +1,11 @@
 #pragma once
 
-#include <thread_pool/detail/deque.h>
-#include <thread_pool/detail/task.h>
-#include <thread_pool/detail/worker.h>
+#include <threadning/detail/deque.h>
+#include <threadning/detail/task.h>
+#include <threadning/detail/worker.h>
 #include <vector>
 
-namespace tp::detail {
+namespace threadning::detail {
 
 constexpr size_t DEQUE_CAPACITY = 1024;
 
@@ -28,4 +28,4 @@ class Scheduler {
     void enqueue(std::unique_ptr<Task> t);
 };
 
-} // namespace tp::detail
+} // namespace threadning::detail

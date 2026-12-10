@@ -17,5 +17,5 @@ add_executable(
   it_thread_pool.cpp
   stress_tests.cpp
 )
-target_link_libraries(tests PRIVATE thread_pool Catch2::Catch2WithMain)
+target_link_libraries(tests PRIVATE threadning Catch2::Catch2WithMain)
 target_include_directories(tests PRIVATE ${PROJECT_SOURCE_DIR}/src)

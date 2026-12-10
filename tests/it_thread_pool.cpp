@@ -1,9 +1,9 @@
 #include "utils.h"
 #include <chrono>
-#include <thread_pool/thread_pool.h>
+#include <threadning/threadning.h>
 
-using tp::Future;
-using tp::ThreadPool;
+using threadning::Future;
+using threadning::ThreadPool;
 
 TEST_CASE("Submit tasks to thread pool", "[thread-pool]") {
     ThreadPool pool(1);

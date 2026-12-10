@@ -1,15 +1,15 @@
 #include "utils.h"
-#include <thread_pool/detail/deque.h>
-#include <thread_pool/detail/task.h>
-#include <thread_pool/thread_pool.h>
+#include <threadning/detail/deque.h>
+#include <threadning/detail/task.h>
+#include <threadning/threadning.h>
 
 #include <atomic>
 #include <chrono>
 #include <thread>
 #include <vector>
 
-using tp::detail::Task;
-using tp::detail::TaskDeque;
+using threadning::detail::Task;
+using threadning::detail::TaskDeque;
 
 TEST_CASE("Stress: Single-item race between pop and multiple thieves", "[stress]") {
     constexpr int iterations = 10'000;
@@ -93,7 +93,7 @@ TEST_CASE("Stress: Dynamic buffer resize under continuous stealing", "[stress]")
 
 TEST_CASE("Stress: Rapid pool construction and teardown under load", "[stress]") {
     for (int r = 0; r < 50; ++r) {
-        tp::ThreadPool pool(8);
+        threadning::ThreadPool pool(8);
         for (int i = 0; i < 100; i++) {
             pool.submit([] { std::this_thread::sleep_for(std::chrono::microseconds(20)); });
         }

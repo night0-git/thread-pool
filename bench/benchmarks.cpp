@@ -2,7 +2,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "mutex_pool.h"
-#include <thread_pool/thread_pool.h>
+#include <threadning/threadning.h>
 
 #include <algorithm>
 #include <cstdint>
@@ -44,8 +44,8 @@ TEST_CASE("Benchmark: High-throughput independent tasks", "[benchmark][throughpu
     constexpr int num_tasks = 20'000;
     const unsigned int hw_threads = std::max(2u, std::thread::hardware_concurrency());
 
-    BENCHMARK("Work-Stealing Pool (" + std::to_string(hw_threads) + " workers)") {
-        tp::ThreadPool pool(hw_threads);
+    BENCHMARK("threadning (" + std::to_string(hw_threads) + " workers)") {
+        threadning::ThreadPool pool(hw_threads);
         std::latch finished{num_tasks};
 
         for (int i = 0; i < num_tasks; i++) {
@@ -70,8 +70,8 @@ TEST_CASE("Benchmark: Thread count scaling on CPU compute", "[benchmark][scaling
     constexpr std::uint64_t work_iters = 5'000;
 
     for (int num_workers : {1, 2, 4, 8}) {
-        tp::ThreadPool pool(num_workers);
-        BENCHMARK("Work-Stealing: " + std::to_string(num_workers) + " workers") {
+        threadning::ThreadPool pool(num_workers);
+        BENCHMARK("threadning: " + std::to_string(num_workers) + " workers") {
             std::latch finished{num_tasks};
 
             for (int i = 0; i < num_tasks; i++) {
@@ -103,8 +103,8 @@ TEST_CASE("Benchmark: Non-uniform tasks on CPU compute", "[benchmark][non_unifor
     const auto& workload = generate_non_uniform_workload(num_tasks);
 
     for (int num_workers : {1, 2, 4, 8}) {
-        tp::ThreadPool pool(num_workers);
-        BENCHMARK("Work-Stealing: " + std::to_string(num_workers) + " workers") {
+        threadning::ThreadPool pool(num_workers);
+        BENCHMARK("threadning: " + std::to_string(num_workers) + " workers") {
             std::latch finished{num_tasks};
 
             for (int i = 0; i < num_tasks; i++) {
@@ -138,10 +138,10 @@ TEST_CASE("Benchmark: Comparison with std::async", "[benchmark][async]") {
     constexpr std::uint64_t work_iters = 10'000;
     const unsigned int hw_threads = std::max(2u, std::thread::hardware_concurrency());
 
-    tp::ThreadPool pool(hw_threads);
+    threadning::ThreadPool pool(hw_threads);
 
-    BENCHMARK("Work-Stealing Pool") {
-        std::vector<tp::Future<void>> futures;
+    BENCHMARK("threadning") {
+        std::vector<threadning::Future<void>> futures;
         futures.reserve(num_tasks);
 
         for (int i = 0; i < num_tasks; i++) {

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.23)
-project(thread-pool VERSION 0.1.0 LANGUAGES CXX)
+project(threadning VERSION 0.1.0 LANGUAGES CXX)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
@@ -35,39 +35,39 @@ endif()
 
 # The core library
 add_library(
-  thread_pool
+  threadning
   src/deque/deque.cpp
   src/deque/ring_buffer.cpp
   src/scheduler.cpp
 )
-add_library(thread_pool::thread_pool ALIAS thread_pool)
+add_library(threadning::threadning ALIAS threadning)
 target_include_directories(
-  thread_pool
+  threadning
   PUBLIC $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
   PRIVATE
     # Internal implementation headers are put in src/.
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
-target_compile_features(thread_pool PUBLIC cxx_std_23)
-target_link_libraries(thread_pool PRIVATE $<BUILD_INTERFACE:project_options>)
+target_compile_features(threadning PUBLIC cxx_std_23)
+target_link_libraries(threadning PRIVATE $<BUILD_INTERFACE:project_options>)
 # Specify public headers into a FILE_SET
 target_sources(
-  thread_pool
+  threadning
   PUBLIC
     FILE_SET HEADERS
       BASE_DIRS include
       FILES
-        include/thread_pool/thread_pool.h
-        include/thread_pool/future.h
-        include/thread_pool/detail/deque.h
-        include/thread_pool/detail/scheduler.h
-        include/thread_pool/detail/task.h
-        include/thread_pool/detail/worker.h
+        include/threadning/threadning.h
+        include/threadning/future.h
+        include/threadning/detail/deque.h
+        include/threadning/detail/scheduler.h
+        include/threadning/detail/task.h
+        include/threadning/detail/worker.h
 )
 
 install(
-  TARGETS thread_pool
-  EXPORT thread_poolTargets
+  TARGETS threadning
+  EXPORT threadningTargets
   FILE_SET HEADERS DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
@@ -75,29 +75,29 @@ install(
 )
 
 install(
-  EXPORT thread_poolTargets
-  FILE thread_poolTargets.cmake
-  NAMESPACE thread_pool::
-  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/thread_pool
+  EXPORT threadningTargets
+  FILE threadningTargets.cmake
+  NAMESPACE threadning::
+  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/threadning
 )
 
 configure_package_config_file(
-  ${CMAKE_CURRENT_SOURCE_DIR}/cmake/thread_poolConfig.cmake.in
-  ${CMAKE_CURRENT_BINARY_DIR}/thread_poolConfig.cmake
-  INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/thread_pool
+  ${CMAKE_CURRENT_SOURCE_DIR}/cmake/threadningConfig.cmake.in
+  ${CMAKE_CURRENT_BINARY_DIR}/threadningConfig.cmake
+  INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/threadning
 )
 
 write_basic_package_version_file(
-  ${CMAKE_CURRENT_BINARY_DIR}/thread_poolConfigVersion.cmake
+  ${CMAKE_CURRENT_BINARY_DIR}/threadningConfigVersion.cmake
   VERSION ${PROJECT_VERSION}
   COMPATIBILITY SameMajorVersion
 )
 
 install(
   FILES
-    ${CMAKE_CURRENT_BINARY_DIR}/thread_poolConfig.cmake
-    ${CMAKE_CURRENT_BINARY_DIR}/thread_poolConfigVersion.cmake
-  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/thread_pool
+    ${CMAKE_CURRENT_BINARY_DIR}/threadningConfig.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/threadningConfigVersion.cmake
+  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/threadning
 )
 
 if(PROJECT_IS_TOP_LEVEL)

@@ -3,7 +3,7 @@
 #include "utils/mem_ord.h"
 #include <atomic>
 
-namespace tp::detail {
+namespace threadning::detail {
 
 struct Task;
 
@@ -37,4 +37,4 @@ class TaskRing {
                                                         size_t top, size_t bottom);
 };
 
-} // namespace tp::detail
+} // namespace threadning::detail

@@ -12,7 +12,7 @@ endif()
 
 add_executable(benchmarks benchmarks.cpp)
 
-target_link_libraries(benchmarks PRIVATE thread_pool Catch2::Catch2WithMain)
+target_link_libraries(benchmarks PRIVATE threadning Catch2::Catch2WithMain)
 
 target_include_directories(
   benchmarks

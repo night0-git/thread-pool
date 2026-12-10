@@ -18,16 +18,16 @@ Raw benchmark data recorded from Catch2 test runs.
 
 ### 1. High-Throughput Independent Tasks (20,000 tasks, 20 workers)
 
-| Architecture | Mean Time | 95% Confidence Interval | Std Deviation | Throughput |
+| Implementation | Mean Time | 95% Confidence Interval | Std Deviation | Throughput |
 | :--- | :--- | :--- | :--- | :--- |
-| **Work-Stealing Pool** | **20.80 ms** | [20.38 ms, 21.23 ms] | 2.19 ms | ~962,000 tasks/sec |
+| **threadning** | **20.80 ms** | [20.38 ms, 21.23 ms] | 2.19 ms | ~962,000 tasks/sec |
 | **Mutex Shared-Queue Pool** | **28.86 ms** | [28.75 ms, 28.97 ms] | 0.55 ms | ~693,000 tasks/sec |
 
 ---
 
 ### 2. Thread Scaling on CPU Compute (10,000 compute-bound tasks)
 
-| Worker Count | Work-Stealing Pool | WS Scaling (vs 1W) | Mutex Pool | Mutex Scaling (vs 1W) | WS vs Mutex Speedup |
+| Worker Count | threadning | threadning Scaling (vs 1W) | Mutex Pool | Mutex Scaling (vs 1W) | Speedup vs Mutex |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | **1 Worker** | 76.20 ms | 1.00x (Baseline) | 76.63 ms | 1.00x (Baseline) | 1.01x |
 | **2 Workers** | 38.65 ms | **1.97x** | 39.99 ms | 1.92x | 1.03x |
@@ -40,7 +40,7 @@ Raw benchmark data recorded from Catch2 test runs.
 
 Workload generated using a heavy-tailed exponential distribution (~5,000 mean iterations, range 100 to ~44,000 iterations).
 
-| Worker Count | Work-Stealing Pool | WS Scaling (vs 1W) | Mutex Pool | Mutex Scaling (vs 1W) | WS vs Mutex Speedup |
+| Worker Count | threadning | threadning Scaling (vs 1W) | Mutex Pool | Mutex Scaling (vs 1W) | Speedup vs Mutex |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | **1 Worker** | 75.80 ms | 1.00x (Baseline) | 77.25 ms | 1.00x (Baseline) | 1.02x |
 | **2 Workers** | 38.85 ms | **1.95x** | 39.77 ms | 1.94x | 1.02x |
@@ -53,7 +53,7 @@ Workload generated using a heavy-tailed exponential distribution (~5,000 mean it
 
 | Implementation | Mean Time | 95% Confidence Interval | Std Deviation | Speedup vs `std::async` |
 | :--- | :--- | :--- | :--- | :--- |
-| **Work-Stealing Pool (Persistent)** | **1.12 ms** | [1.09 ms, 1.15 ms] | 0.14 ms | **10.04x** |
+| **threadning** | **1.12 ms** | [1.09 ms, 1.15 ms] | 0.14 ms | **10.04x** |
 | **`std::async(std::launch::async)`** | **11.21 ms** | [11.11 ms, 11.34 ms] | 0.55 ms | 1.00x |
 
 ---

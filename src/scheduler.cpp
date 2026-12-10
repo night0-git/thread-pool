@@ -1,7 +1,7 @@
 #include <endian.h>
-#include <thread_pool/detail/scheduler.h>
+#include <threadning/detail/scheduler.h>
 
-namespace tp::detail {
+namespace threadning::detail {
 
 Scheduler::Scheduler(int num_workers) {
     workers.reserve(num_workers);
@@ -96,4 +96,4 @@ void Scheduler::worker_loop(size_t worker_id) {
     }
 }
 
-} // namespace tp::detail
+} // namespace threadning::detail

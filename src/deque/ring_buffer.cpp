@@ -1,6 +1,6 @@
 #include "deque/ring_buffer.h"
 
-namespace tp::detail {
+namespace threadning::detail {
 
 std::unique_ptr<TaskRing> TaskRing::grow(std::unique_ptr<TaskRing> old_ring, size_t top,
                                          size_t bottom) {
@@ -15,4 +15,4 @@ std::unique_ptr<TaskRing> TaskRing::grow(std::unique_ptr<TaskRing> old_ring, siz
     return std::unique_ptr<TaskRing>(new_ring);
 }
 
-} // namespace tp::detail
+} // namespace threadning::detail

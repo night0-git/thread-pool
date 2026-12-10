@@ -3,7 +3,7 @@
 #include <atomic>
 #include <memory>
 
-namespace tp::detail {
+namespace threadning::detail {
 
 class TaskRing;
 struct Task;
@@ -47,4 +47,4 @@ class TaskDeque {
     size_t capacity() const;
 };
 
-} // namespace tp::detail
+} // namespace threadning::detail

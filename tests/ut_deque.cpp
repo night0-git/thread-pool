@@ -3,12 +3,12 @@
 #include <latch>
 #include <mutex>
 #include <thread>
-#include <thread_pool/detail/deque.h>
-#include <thread_pool/detail/task.h>
+#include <threadning/detail/deque.h>
+#include <threadning/detail/task.h>
 #include <vector>
 
-using tp::detail::TaskAction, tp::detail::Task;
-using tp::detail::TaskDeque;
+using threadning::detail::TaskAction, threadning::detail::Task;
+using threadning::detail::TaskDeque;
 
 TEST_CASE("Deque operations and resize", "[deque]") {
     for (int i = 0; i < 100; i++) {
@@ -59,7 +59,7 @@ TEST_CASE("Deque old buffers are reclaimed", "[deque]") {
     constexpr size_t num_tasks = capacity << expected_resizes;
     {
         TaskDeque deque(capacity);
-        REQUIRE(tp::detail::num_instances == 1);
+        REQUIRE(threadning::detail::num_instances == 1);
 
         TaskAction foo_action = [] { int a = 5; };
 
@@ -67,7 +67,7 @@ TEST_CASE("Deque old buffers are reclaimed", "[deque]") {
             deque.push(std::make_unique<Task>(foo_action));
         }
 
-        REQUIRE(tp::detail::num_instances == expected_resizes + 1);
+        REQUIRE(threadning::detail::num_instances == expected_resizes + 1);
     }
-    REQUIRE(tp::detail::num_instances == 0);
+    REQUIRE(threadning::detail::num_instances == 0);
 }

@@ -1,10 +1,10 @@
 #pragma once
 
-#include <thread_pool/detail/scheduler.h>
-#include <thread_pool/detail/task.h>
-#include <thread_pool/future.h>
+#include <threadning/detail/scheduler.h>
+#include <threadning/detail/task.h>
+#include <threadning/future.h>
 
-namespace tp {
+namespace threadning {
 
 class ThreadPool {
   private:
@@ -47,4 +47,4 @@ template <class Function> inline auto ThreadPool::submit(Function&& f) {
     return fut;
 }
 
-} // namespace tp
+} // namespace threadning

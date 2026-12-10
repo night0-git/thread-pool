@@ -1,10 +1,10 @@
 #pragma once
 
 #include <thread>
-#include <thread_pool/detail/deque.h>
-#include <thread_pool/detail/task.h>
+#include <threadning/detail/deque.h>
+#include <threadning/detail/task.h>
 
-namespace tp::detail {
+namespace threadning::detail {
 
 struct Worker {
     size_t id;
@@ -14,4 +14,4 @@ struct Worker {
     explicit Worker(size_t id, size_t deque_capacity) : id(id), deque(deque_capacity) {};
 };
 
-} // namespace tp::detail
+} // namespace threadning::detail

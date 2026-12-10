@@ -1,8 +1,8 @@
-# Introduction
+# threadning
 
-This is an *educational* work-stealing thread pool in C++ for me to learn more about concurrency primitives such as future, promise, threads, and also lock-free programming.
+`threadning` is an *educational* work-stealing thread pool in C++ for me to learn more about concurrency primitives such as future, promise, threads, and also lock-free programming.
 
-# Project overview
+# Overview
 
 The interface provided is simply a `ThreadPool` for user to submit tasks to be executed on the background, and a `Future` type to wait for the result of the task.
 
@@ -14,19 +14,19 @@ The core mechanic of task allocation is that a thread will try to steal from oth
 
 ```cpp
 #include <iostream>
-#include <thread_pool/thread_pool.h>
+#include <threadning/threadning.h>
 
 int main() {
     // Create a thread pool with 4 worker threads.
-    tp::ThreadPool pool(4);
+    threadning::ThreadPool pool(4);
 
     // Submit a task that returns a value.
-    tp::Future<int> fut1 = pool.submit([]() {
+    threadning::Future<int> fut1 = pool.submit([]() {
         return 42;
     });
 
     // Submit a void task.
-    tp::Future<void> fut2 = pool.submit([]() {
+    threadning::Future<void> fut2 = pool.submit([]() {
         std::cout << "Task executed asynchronously\n";
     });
 
@@ -42,24 +42,24 @@ int main() {
 
 The library could be installed via CMake:
 ```CMake
-find_package(thread-pool REQUIRED)
+find_package(threadning REQUIRED)
 
 add_executable(<your executable> <source files>)
-target_link_libraries(<your executable> PRIVATE thread_pool::thread_pool)
+target_link_libraries(<your executable> PRIVATE threadning::threadning)
 ```
 Or you could use FetchContent:
 ```CMake
 include(FetchContent)
 
 FetchContent_Declare(
-    thread_pool
-    GIT_REPOSITORY https://github.com/night0-git/thread-pool.git
+    threadning
+    GIT_REPOSITORY https://github.com/night0-git/threadning.git
     GIT_TAG main
 )
-FetchContent_MakeAvailable(thread_pool)
+FetchContent_MakeAvailable(threadning)
 
 add_executable(<your executable> <source files>)
-target_link_libraries(<your executable> PRIVATE thread_pool::thread_pool)
+target_link_libraries(<your executable> PRIVATE threadning::threadning)
 ```
 
 # Implementation details
@@ -97,7 +97,7 @@ A `ThreadPool` is a high level wrapper around a `Scheduler`, and is the primary 
 
 # Benchmarks
 
-Benchmarks were performed using Catch2 on a 20-thread machine (Release build, `-O3`). The work-stealing pool is evaluated against two baselines:
+Benchmarks were performed using Catch2 on a 20-thread machine (Release build, `-O3`). `threadning` is evaluated against two baselines:
 1. A standard worker pool with a single shared queue protected by `std::mutex` and `std::condition_variable`.
 2. `std::async(std::launch::async, ...)`.
 
@@ -107,22 +107,22 @@ The benchmarks can be reproduced by running `make bench`. Full benchmark logs an
 
 Evaluates submission latency, task deque dispatch, and lock contention under high concurrency:
 
-| Architecture | Execution Time (mean) | Throughput |
+| Implementation | Execution Time (mean) | Throughput |
 | :--- | :--- | :--- |
-| **Work-Stealing Pool** | **20.80 ms** | **~962,000 tasks/sec** |
+| **threadning** | **20.80 ms** | **~962,000 tasks/sec** |
 | **Mutex Shared-Queue Pool** | 28.86 ms | ~693,000 tasks/sec |
 
-* **Result:** The work-stealing pool achieves **~28% lower latency (1.39x higher throughput)**. As worker count increases, a centralized mutex queue becomes a synchronization bottleneck as all threads contend for the same lock.
+* **Result:** `threadning` achieves **~28% lower latency (1.39x higher throughput)**. As worker count increases, a centralized mutex queue becomes a synchronization bottleneck as all threads contend for the same lock.
 
 ### 2. Thread count scaling
 
-The pool is evaluated against a *non-stealing*, *mutex-based* thread pool.
+`threadning` is evaluated against a *non-stealing*, *mutex-based* thread pool.
 
 #### Uniform compute-bound tasks
 
 Evaluates speedup and scaling efficiency across 1, 2, 4, and 8 worker threads on 10,000 compute-bound tasks:
 
-| Workers | Work-Stealing Pool | WS Scaling | Mutex Pool | Mutex Scaling  | WS vs Mutex Speedup |
+| Workers | threadning | threadning Scaling | Mutex Pool | Mutex Scaling | Speedup vs Mutex |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | 1 | 76.20 ms | 1.00x (Baseline) | 76.63 ms | 1.00x (Baseline) | 1.01x |
 | 2 | 38.65 ms | **1.97x** (Near-ideal linear) | 39.99 ms | 1.92x | 1.03x |
@@ -136,14 +136,14 @@ While mutex pools remain competitive at lower concurrency where lock contention 
 
 Evaluates dynamic load balancing across 1, 2, 4, and 8 worker threads on 10,000 tasks with heavy-tailed / exponentially distributed workloads (mean ~5,000 iters, varying from 100 to ~44,000 iters):
 
-| Workers | Work-Stealing Pool | WS Scaling (vs 1W) | Mutex Pool | Mutex Scaling (vs 1W) | WS vs Mutex Speedup |
+| Workers | threadning | threadning Scaling (vs 1W) | Mutex Pool | Mutex Scaling (vs 1W) | Speedup vs Mutex |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | 1 | 75.80 ms | 1.00x (Baseline) | 77.25 ms | 1.00x (Baseline) | 1.02x |
 | 2 | 38.85 ms | **1.95x** | 39.77 ms | 1.94x | 1.02x |
 | 4 | 20.29 ms | **3.74x** | 21.26 ms | 3.63x | 1.05x |
 | 8 | 11.15 ms | **6.80x** | 13.57 ms | 5.69x | **1.22x** |
 
-Work-stealing pool works well on imbalanced workloads. When tasks have high duration variance, idle workers dynamically *steal* remaining tasks from busy workers' local deques, making the pool scales better than a non-stealing mutex-based pool.
+`threadning` works well on imbalanced workloads. When tasks have high duration variance, idle workers dynamically *steal* remaining tasks from busy workers' local deques, allowing it to scale better than a non-stealing mutex-based pool.
 
 ### 4. Comparison with `std::async`
 
@@ -151,7 +151,7 @@ Evaluates asynchronous task execution overhead on batches of compute tasks (1,00
 
 | Framework | Execution Time (mean) | Speedup vs `std::async` |
 | :--- | :--- | :--- |
-| **Work-Stealing Pool (Persistent)** | **1.12 ms** | **10.04x faster** |
+| **threadning** | **1.12 ms** | **10.04x faster** |
 | **`std::async(std::launch::async)`** | 11.21 ms | 1.00x |
 
-Because `std::async(std::launch::async)` spawns does not utilize a thread pool and spawns a new thread every time, this thread pool is easily **10 times faster** than `std::async`. Persistent worker threads and lock-free deques eliminate the operating system thread creation, stack allocation, and teardown costs associated with `std::launch::async`.
+Because `std::async(std::launch::async)` does not utilize a thread pool and spawns a new thread every time, `threadning` is easily **10 times faster** than `std::async`. Persistent worker threads and lock-free deques eliminate the operating system thread creation, stack allocation, and teardown costs associated with `std::launch::async`.
